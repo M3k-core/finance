@@ -22,18 +22,21 @@ html,body{margin:0;background:var(--bg);color:var(--text);
 body{min-height:100vh;min-height:100dvh}
 #app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(90px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-input,select{font:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);
   border-radius:12px;padding:12px;width:100%;outline:none;-webkit-appearance:none;appearance:none;min-height:46px}
-input:focus{border-color:var(--yellow)}
+textarea{min-height:110px;resize:none}
+input:focus,textarea:focus{border-color:var(--yellow)}
+input[type=date]{text-align:left}
 label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
 .hidden{display:none!important}
 
 /* header */
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:38px}
 .month{display:flex;align-items:center;gap:6px}
-.month button{width:38px;height:38px;border-radius:19px;background:var(--card);font-size:20px;color:var(--yellow)}
+.month button,.menu{width:38px;height:38px;border-radius:19px;background:var(--card);font-size:20px;color:var(--yellow)}
 .month .label{min-width:140px;text-align:center;font-weight:600;font-size:17px}
-.menu{width:38px;height:38px;border-radius:19px;background:var(--card);color:var(--muted);font-size:18px}
+.menu{color:var(--muted);font-size:18px}
+.ttl{font-weight:700;font-size:22px}
 
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
@@ -46,10 +49,18 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-tra
 .net .v{font-size:30px;color:var(--yellow)}
 
 /* calculator */
-.display{background:var(--card2);border-radius:16px;padding:14px 16px;text-align:right;margin-bottom:10px}
-.display .amt{font-size:42px;font-weight:300;font-variant-numeric:tabular-nums;min-height:52px;word-break:break-all}
+.display{height:84px;display:flex;align-items:flex-end;justify-content:flex-end;overflow:hidden;
+  background:var(--card2);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.display .amt{font-size:42px;line-height:1.1;font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
 .display .amt.empty{color:#4a4a4f}
-.noteIn{margin-bottom:10px}
+.selrow{display:grid;grid-template-columns:1fr 150px;gap:8px;margin-bottom:10px;height:46px}
+.catbtn{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:12px;background:var(--card2);
+  border:1px solid var(--line);color:var(--muted);min-width:0;text-align:left}
+.catbtn.has{color:var(--text)}
+.catbtn .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.catbtn .x{color:var(--muted);font-size:16px;padding:4px 2px}
+.dot{width:12px;height:12px;border-radius:6px;flex:none;display:inline-block}
+.selrow input[type=date]{height:46px;padding:0 10px}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .keys button{height:54px;border-radius:14px;background:var(--card2);font-size:22px;font-weight:500}
 .keys button:active{background:#2a2a2e}
@@ -65,8 +76,9 @@ h2{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06
 .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
 .item .main{flex:1;min-width:0}
-.item .t{font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
-.item .s{font-size:13px;color:var(--muted);margin-top:2px;white-space:pre-wrap;word-break:break-word}
+.item .t{font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.item .t .dt{color:var(--text);font-weight:500}
+.item .s{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:pre-wrap;word-break:break-word}
 .item .amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .item.done .t,.item.done .amt{text-decoration:line-through;opacity:.45}
 .item.done .s{opacity:.45}
@@ -74,6 +86,8 @@ h2{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06
 .mini.ok{color:var(--green)}
 .mini.del{color:var(--red)}
 .empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+.chk{width:30px;height:30px;border-radius:15px;border:2px solid #4a4a4f;flex:none;display:flex;align-items:center;justify-content:center;color:#000;font-weight:800;font-size:16px}
+.chk.on{background:var(--green);border-color:var(--green)}
 
 .btn{width:100%;height:50px;border-radius:14px;background:var(--yellow);color:#000;font-weight:700;font-size:17px;margin-top:14px}
 .btn.sec{background:var(--card2);color:var(--text)}
@@ -81,37 +95,72 @@ h2{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06
 .preview{margin-top:12px;text-align:center;color:var(--muted);font-size:14px}
 .preview b{color:var(--yellow);font-size:20px}
 
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:3px;margin-bottom:12px}
-.seg button{padding:10px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{padding:10px 4px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted)}
 .seg button.on{background:var(--card2);color:var(--yellow)}
+
+/* calendar */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calnav button{width:38px;height:38px;border-radius:19px;background:var(--card2);font-size:20px;color:var(--yellow)}
+.calnav .l{font-weight:600;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dh{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}
+.cal button,.cal .blank{height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.cal button{background:var(--card2)}
+.cal button.today{color:var(--yellow);font-weight:700}
+.cal button.sel{outline:2px solid var(--yellow);outline-offset:-2px}
+.cal .dots{display:flex;gap:3px;height:5px}
+.cal .dots i{width:5px;height:5px;border-radius:3px;display:block}
+.bar{height:8px;border-radius:4px;margin-top:5px}
+.brow{padding:8px 0}
+.brow .h{display:flex;justify-content:space-between;font-size:15px}
+.mrow{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
+.mrow:last-child{border-bottom:0}
+.mrow .n{font-weight:600}
+.mrow .nums{text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mrow .nums b{display:block;font-size:16px;color:var(--text)}
 
 /* tab bar */
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,12,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:10}
+  border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:10}
 nav .in{display:flex;max-width:520px;width:100%}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:500}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:10.5px;font-weight:500}
 nav button span{font-size:22px;line-height:1.1}
 nav button.on{color:var(--yellow)}
 
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line)}
-.sheet h3{margin:0 0 6px;font-size:18px}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+.sheet h3{margin:0;font-size:18px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet .hd button{color:var(--yellow);font-size:15px;padding:6px}
 .sheet .btn{margin-top:10px}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2a2e;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;padding:11px 16px;border-radius:22px;font-weight:700;font-size:15px;border:3px solid transparent}
+.chip.on{border-color:#fff}
+.chip.plus{background:#3a3a3e;color:#fff;font-size:20px;line-height:1;padding:8px 16px}
+.chip .x{margin-left:8px;font-weight:800;opacity:.8}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:38px;height:38px;border-radius:19px;border:3px solid transparent}
+.swatch.on{border-color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2a2e;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
-    <div class="month">
+    <div class="month" id="monthNav">
       <button id="prev" aria-label="Previous month">‹</button>
       <div class="label" id="mlabel"></div>
       <button id="next" aria-label="Next month">›</button>
     </div>
+    <div class="ttl hidden" id="pageTitle"></div>
     <button class="menu" id="menuBtn" aria-label="Options">⋯</button>
   </div>
+
+  <!-- CALENDAR -->
+  <section id="tab-cal" class="hidden"></section>
 
   <!-- OVERVIEW -->
   <section id="tab-home">
@@ -125,7 +174,10 @@ nav button.on{color:var(--yellow)}
 
     <div class="card">
       <div class="display"><div class="amt empty" id="disp">0</div></div>
-      <input class="noteIn" id="note" placeholder="Note (optional)" maxlength="60" autocomplete="off">
+      <div class="selrow">
+        <button class="catbtn" id="catBtn"></button>
+        <input type="date" id="txDate" aria-label="Date">
+      </div>
       <div class="keys" id="keys"></div>
       <div class="pm">
         <button class="plus" id="addIn">+<small>INCOME</small></button>
@@ -179,14 +231,38 @@ nav button.on{color:var(--yellow)}
     <h2>Paid</h2>
     <div class="card" id="dPaid"></div>
   </section>
+
+  <!-- TO-PAY -->
+  <section id="tab-topay" class="hidden">
+    <div class="card">
+      <div class="row"><span class="k">Still to pay</span><span class="v y" id="tpTotal"></span></div>
+    </div>
+    <div class="card">
+      <label>What to pay</label><input id="tpName" placeholder="e.g. Rent, phone bill" autocomplete="off">
+      <div class="grid2">
+        <div><label>Amount (€)</label><input id="tpAmt" inputmode="decimal" placeholder="0.00"></div>
+        <div><label>Due date (optional)</label><input type="date" id="tpDue"></div>
+      </div>
+      <label>Category (optional)</label>
+      <button class="catbtn" id="tpCat" style="width:100%"></button>
+      <button class="btn" id="tpAdd">Add to list</button>
+    </div>
+    <h2>To pay</h2>
+    <div class="card" id="tpOpen"></div>
+    <h2>Done</h2>
+    <div class="card" id="tpDone"></div>
+  </section>
 </div>
 
 <nav><div class="in">
+  <button data-tab="cal"><span>▦</span>Calendar</button>
   <button data-tab="home" class="on"><span>◐</span>Overview</button>
   <button data-tab="shifts"><span>⏱</span>Shifts</button>
   <button data-tab="debts"><span>⇄</span>Debts</button>
+  <button data-tab="topay"><span>☑</span>To-pay</button>
 </div></nav>
 
+<input type="file" id="fileIn" accept=".json,application/json,text/plain" class="hidden">
 <div class="toast" id="toast"></div>
 
 <script>
@@ -194,37 +270,117 @@ nav button.on{color:var(--yellow)}
 'use strict';
 var KEY='fin_pwa_v1';
 var $=function(id){return document.getElementById(id)};
-var state=load();
-var view=new Date(); view.setDate(1);
-var buf='';
-var debtKind='me'; // 'me' = they owe me, 'i' = I owe
+var PALETTE=['#d2b48c','#7ec8f0','#ff1f3d','#ff9f0a','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff375f','#40e0d0','#ac8e68','#98989d'];
+var DEFCATS=[{id:'food',name:'Food',color:'#d2b48c'},{id:'travel',name:'Travel',color:'#7ec8f0'},{id:'fun',name:'Fun',color:'#ff1f3d'}];
+var TAG_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>';
 
-function load(){
-  try{var s=JSON.parse(localStorage.getItem(KEY));
-    if(s&&s.months)return s;}catch(e){}
-  return {months:{},shifts:[],debts:[],lastRate:''};
-}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+/* ---------- helpers ---------- */
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function r2(n){return Math.round(n*100)/100}
 function num(s){var n=parseFloat(String(s).replace(',','.'));return isFinite(n)?n:0}
+function col(c){return /^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#98989d'}
+function textOn(c){c=col(c);var r=parseInt(c.substr(1,2),16),g=parseInt(c.substr(3,2),16),b=parseInt(c.substr(5,2),16);
+  return (0.299*r+0.587*g+0.114*b)>150?'#000':'#fff'}
 function eur(n){
   var neg=n<0;
   var s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   return (neg?'-':'')+'€'+s;
 }
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return iso(new Date())}
 function mkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function fmtDate(iso){
-  if(!iso)return '—';
-  var p=iso.split('-'); if(p.length<3)return iso;
-  var d=new Date(+p[0],+p[1]-1,+p[2]);
+function parseISO(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]||1)}
+function fmtDate(s){
+  if(!s)return '—';
+  var d=parseISO(s);if(isNaN(d))return s;
   return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 }
-function month(){var k=mkey(view);if(!state.months[k])state.months[k]={tx:[]};return state.months[k]}
-function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},1600)}
+function fmtShort(s){var d=parseISO(s);return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+function validISO(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},1800)}
 function haptic(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+
+/* ---------- state / migration ---------- */
+function cleanTx(t){
+  if(!t||typeof t!=='object')return null;
+  var a=r2(num(t.amount));if(a<=0)return null;
+  var d=validISO(t.d)?t.d:'';
+  if(!d)return null;
+  return {id:String(t.id||uid()),type:t.type==='in'?'in':'out',amount:a,d:d,ts:+t.ts||Date.now(),
+    catId:t.catId?String(t.catId):'',catName:t.catName?String(t.catName).slice(0,60):'',catColor:col(t.catColor),
+    detail:t.detail?String(t.detail).slice(0,80):'',note:t.note?String(t.note).slice(0,80):''};
+}
+function migrate(s){
+  s=(s&&typeof s==='object')?s:{};
+  var o={v:2,tx:[],shifts:[],debts:[],topay:[],cats:[],lastRate:s.lastRate?String(s.lastRate):''};
+  var src=[];
+  if(Array.isArray(s.tx))src=s.tx;
+  else if(s.months&&typeof s.months==='object'){
+    Object.keys(s.months).forEach(function(k){
+      ((s.months[k]&&s.months[k].tx)||[]).forEach(function(t){
+        var c=Object.assign({},t);
+        if(!validISO(c.d)){var dd=c.ts?iso(new Date(c.ts)):'';c.d=(dd.slice(0,7)===k)?dd:k+'-01'}
+        src.push(c);
+      });
+    });
+  }
+  o.tx=src.map(cleanTx).filter(Boolean);
+  (Array.isArray(s.shifts)?s.shifts:[]).forEach(function(x){
+    if(!x)return;var h=num(x.hours),r=num(x.rate);if(h<=0||r<=0||!validISO(x.date))return;
+    o.shifts.push({id:String(x.id||uid()),date:x.date,hours:h,rate:r,payout:validISO(x.payout)?x.payout:'',paid:!!x.paid,txId:x.txId||null});
+  });
+  (Array.isArray(s.debts)?s.debts:[]).forEach(function(x){
+    if(!x)return;var a=r2(num(x.amount));if(a<=0)return;
+    o.debts.push({id:String(x.id||uid()),kind:x.kind==='i'?'i':'me',name:String(x.name||'').slice(0,80),amount:a,notes:String(x.notes||'').slice(0,300),paid:!!x.paid});
+  });
+  (Array.isArray(s.topay)?s.topay:[]).forEach(function(x){
+    if(!x)return;var a=r2(num(x.amount));if(a<=0)return;
+    var c=x.cat&&typeof x.cat==='object'?{id:String(x.cat.id||''),name:String(x.cat.name||'').slice(0,60),color:col(x.cat.color),detail:String(x.cat.detail||'').slice(0,80)}:null;
+    o.topay.push({id:String(x.id||uid()),name:String(x.name||'').slice(0,80),amount:a,due:validISO(x.due)?x.due:'',cat:c,done:!!x.done,txId:x.txId||null});
+  });
+  var cats=Array.isArray(s.cats)?s.cats:null;
+  if(cats){
+    cats.forEach(function(c){if(c&&c.name)o.cats.push({id:String(c.id||uid()),name:String(c.name).slice(0,40),color:col(c.color),custom:!!c.custom})});
+  }else o.cats=DEFCATS.map(function(c){return {id:c.id,name:c.name,color:c.color,custom:false}});
+  return o;
+}
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){}
+  var parsed=null;
+  try{parsed=JSON.parse(raw)}catch(e){}
+  if(parsed&&parsed.months&&!parsed.tx){ // old format: keep a safety copy
+    try{localStorage.setItem(KEY+'_pre_v2',raw)}catch(e){}
+  }
+  return migrate(parsed);
+}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+save();
+
+var view=new Date();view.setDate(1);
+var buf='';
+var sel=null;          // category selected for the calculator
+var tpSel=null;        // category selected for the to-pay form
+var debtKind='me';
+var calMode='day',calDay=today(),calMonth=new Date(),calYear=new Date().getFullYear(),cFrom=today(),cTo=today();
+calMonth.setDate(1);
+var curTab='home';
+
+function defaultDate(){var t=today();return t.slice(0,7)===mkey(view)?t:mkey(view)+'-01'}
+function inMonth(t,k){return t.d.slice(0,7)===k}
+function sums(list){var i=0,o=0;list.forEach(function(t){if(t.type==='in')i+=t.amount;else o+=t.amount});i=r2(i);o=r2(o);return {inc:i,out:o,net:r2(i-o)}}
+function expected(){return r2(state.shifts.reduce(function(s,x){return x.paid?s:s+x.hours*x.rate},0))}
+function removeTx(id){
+  state.tx=state.tx.filter(function(t){return t.id!==id});
+  state.shifts.forEach(function(s){if(s.txId===id){s.paid=false;s.txId=null}});
+  state.topay.forEach(function(p){if(p.txId===id){p.done=false;p.txId=null}});
+}
+function catHTML(t){
+  if(t.catName)return '<span style="color:'+col(t.catColor)+'">'+esc(t.catName)+'</span>'+(t.detail?'<span class="dt"> – '+esc(t.detail)+'</span>':'');
+  return t.type==='in'?'Income':'Spending';
+}
 
 /* ---------- keypad ---------- */
 (function(){
@@ -247,56 +403,160 @@ function haptic(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 })();
 function renderDisplay(){
   var d=$('disp');
-  if(buf===''){d.textContent='0';d.classList.add('empty');return}
+  if(buf===''){d.textContent='0';d.classList.add('empty');d.style.fontSize='42px';return}
   d.classList.remove('empty');
   var p=buf.split('.');
-  var int=Number(p[0]||'0').toLocaleString('en-US');
-  d.textContent='€'+int+(p[1]!==undefined?'.'+p[1]:'');
+  var t='€'+Number(p[0]||'0').toLocaleString('en-US')+(p[1]!==undefined?'.'+p[1]:'');
+  d.textContent=t;
+  d.style.fontSize=(t.length<=10?42:t.length<=13?34:28)+'px';
 }
+function resetCalc(){buf='';sel=null;$('txDate').value=defaultDate();renderDisplay();renderSel()}
 function addTx(type){
   var a=r2(num(buf));
   if(a<=0){toast('Enter an amount first');return}
-  month().tx.unshift({id:uid(),type:type,amount:a,note:$('note').value.trim(),ts:Date.now()});
-  save();buf='';$('note').value='';renderDisplay();render();haptic();
+  var d=validISO($('txDate').value)?$('txDate').value:defaultDate();
+  state.tx.push({id:uid(),type:type,amount:a,d:d,ts:Date.now(),
+    catId:sel?sel.id:'',catName:sel?sel.name:'',catColor:sel?sel.color:'#98989d',detail:sel?(sel.detail||''):'',note:''});
+  save();resetCalc();
+  if(d.slice(0,7)!==mkey(view)){view=parseISO(d);view.setDate(1)}
+  render();haptic();
   toast((type==='in'?'+ ':'– ')+eur(a));
 }
 $('addIn').onclick=function(){addTx('in')};
 $('addOut').onclick=function(){addTx('out')};
 
-/* ---------- totals ---------- */
-function expected(){
-  return r2(state.shifts.reduce(function(s,x){return x.paid?s:s+x.hours*x.rate},0));
+/* ---------- category button + sheet ---------- */
+function catLabel(s,withClear,clearAttr){
+  if(!s)return TAG_SVG+'<span class="lbl">Category</span>';
+  return '<span class="dot" style="background:'+col(s.color)+'"></span><span class="lbl">'+esc(s.name)+(s.detail?' – '+esc(s.detail):'')+'</span>'+
+    (withClear?'<span class="x" '+clearAttr+'>✕</span>':'');
+}
+function renderSel(){
+  var b=$('catBtn');b.className='catbtn'+(sel?' has':'');
+  b.innerHTML=catLabel(sel,true,'data-clear="sel"');
+}
+function renderTpSel(){
+  var b=$('tpCat');b.className='catbtn'+(tpSel?' has':'');b.style.width='100%';
+  b.innerHTML=catLabel(tpSel,true,'data-clear="tp"');
+}
+$('catBtn').addEventListener('click',function(e){
+  if(e.target.closest('[data-clear]')){sel=null;renderSel();return}
+  openCatSheet(sel,function(c){sel=c;renderSel()});
+});
+$('tpCat').addEventListener('click',function(e){
+  if(e.target.closest('[data-clear]')){tpSel=null;renderTpSel();return}
+  openCatSheet(tpSel,function(c){tpSel=c;renderTpSel()});
+});
+
+function openSheet(html){
+  var bg=document.createElement('div');bg.className='sheet-bg';
+  bg.innerHTML='<div class="sheet">'+html+'</div>';
+  document.body.appendChild(bg);
+  bg.addEventListener('click',function(e){if(e.target===bg)bg.remove()});
+  return bg;
+}
+
+function openCatSheet(cur,cb){
+  var s=cur?{id:cur.id,name:cur.name,color:cur.color,detail:cur.detail||''}:null;
+  var adding=false,edit=false,newColor=PALETTE[0],newName='';
+  var otherName=(s&&s.id==='other')?s.name:'',otherColor=(s&&s.id==='other')?s.color:'#98989d';
+  var bg=document.createElement('div');bg.className='sheet-bg';document.body.appendChild(bg);
+  function close(){bg.remove()}
+  function cap(){
+    var q=bg.querySelector('#cDetail');if(q&&s&&s.id!=='other')s.detail=q.value;
+    q=bg.querySelector('#cName');if(q)otherName=q.value;
+    q=bg.querySelector('#cNew');if(q)newName=q.value;
+  }
+  function swatches(cur2){
+    return '<div class="swatches">'+PALETTE.map(function(c){
+      return '<button class="swatch'+(c===cur2?' on':'')+'" style="background:'+c+'" data-a="swatch" data-v="'+c+'"></button>';
+    }).join('')+'</div>';
+  }
+  function r(){
+    var hasCustom=state.cats.some(function(c){return c.custom});
+    var h='<div class="hd"><h3>Category</h3>'+(hasCustom?'<button data-a="edit">'+(edit?'Finish':'Edit')+'</button>':'')+'</div><div class="chips">';
+    state.cats.forEach(function(c){
+      var on=s&&s.id===c.id&&!adding;
+      h+='<button class="chip'+(on?' on':'')+'" style="background:'+col(c.color)+';color:'+textOn(c.color)+'" data-a="pick" data-v="'+esc(c.id)+'">'+esc(c.name)+
+        (edit&&c.custom?'<span class="x" data-a="delcat" data-v="'+esc(c.id)+'">✕</span>':'')+'</button>';
+    });
+    var oOn=s&&s.id==='other'&&!adding;
+    h+='<button class="chip'+(oOn?' on':'')+'" style="background:'+(oOn?col(otherColor):'#98989d')+';color:'+textOn(oOn?otherColor:'#98989d')+'" data-a="other">Other</button>';
+    h+='<button class="chip plus'+(adding?' on':'')+'" data-a="add" aria-label="New category">+</button></div>';
+    if(adding){
+      h+='<label>New category name</label><input id="cNew" placeholder="e.g. Gym, Gifts" maxlength="30" value="'+esc(newName)+'">';
+      h+='<label>Color</label>'+swatches(newColor);
+      h+='<button class="btn sec" data-a="savecat">Save category</button>';
+    }else if(s&&s.id==='other'){
+      h+='<label>Type of expense / income</label><input id="cName" placeholder="e.g. Salary, Gift, Repair" maxlength="40" value="'+esc(otherName)+'">';
+      h+='<label>Color</label>'+swatches(otherColor);
+    }else if(s){
+      h+='<label>Specify (optional)</label><input id="cDetail" placeholder="e.g. McDonald\'s" maxlength="60" value="'+esc(s.detail)+'">';
+    }
+    h+='<button class="btn" data-a="done">Done</button><button class="btn sec" data-a="none">No category</button>';
+    bg.innerHTML='<div class="sheet">'+h+'</div>';
+  }
+  function makeCat(){
+    var nm=newName.trim();if(!nm)return null;
+    var c={id:uid(),name:nm,color:newColor,custom:true};
+    state.cats.push(c);save();
+    s={id:c.id,name:c.name,color:c.color,detail:''};adding=false;newName='';
+    return c;
+  }
+  bg.addEventListener('click',function(e){
+    if(e.target===bg){close();return}
+    var b=e.target.closest('[data-a]');if(!b)return;
+    var a=b.dataset.a,v=b.dataset.v;
+    cap();
+    if(a==='pick'){
+      var c=state.cats.filter(function(x){return x.id===v})[0];
+      if(c){adding=false;s={id:c.id,name:c.name,color:c.color,detail:(s&&s.id===c.id)?s.detail:''}}
+    }else if(a==='other'){adding=false;s={id:'other',name:otherName,color:otherColor,detail:''}}
+    else if(a==='add'){adding=true}
+    else if(a==='edit'){edit=!edit}
+    else if(a==='delcat'){
+      if(confirm('Delete this category? Past transactions keep it.')){
+        state.cats=state.cats.filter(function(x){return x.id!==v});if(s&&s.id===v)s=null;save();
+      }
+    }
+    else if(a==='swatch'){if(adding)newColor=v;else{otherColor=v;if(s&&s.id==='other')s.color=v}}
+    else if(a==='savecat'){if(!newName.trim()){toast('Enter a name');return}makeCat()}
+    else if(a==='none'){close();cb(null);return}
+    else if(a==='done'){
+      if(adding){if(!newName.trim()){close();return}makeCat()}
+      if(s&&s.id==='other'){s.name=otherName.trim()||'Other';s.color=otherColor;s.detail=''}
+      else if(s)s.detail=(s.detail||'').trim();
+      close();cb(s);return;
+    }
+    r();
+  });
+  r();
 }
 
 /* ---------- render ---------- */
+function txRow(t,showDate){
+  return '<div class="item"><div class="main"><div class="t">'+catHTML(t)+'</div><div class="s">'+
+    (t.catName?(t.type==='in'?'Income':'Spending')+' · ':'')+fmtShort(t.d)+(t.note?' · '+esc(t.note):'')+'</div></div>'+
+    '<div class="amt '+(t.type==='in'?'g':'r')+'">'+(t.type==='in'?'+':'–')+eur(t.amount)+'</div>'+
+    '<button class="mini del" data-deltx="'+esc(t.id)+'">✕</button></div>';
+}
+function sortTx(list){return list.slice().sort(function(a,b){return b.d.localeCompare(a.d)||b.ts-a.ts})}
+
 function render(){
   $('mlabel').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  var m=month(),inc=0,out=0;
-  m.tx.forEach(function(t){if(t.type==='in')inc+=t.amount;else out+=t.amount});
-  inc=r2(inc);out=r2(out);
-  var net=r2(inc-out),exp=expected();
-  $('inc').textContent=eur(inc);
-  $('spd').textContent=eur(out);
-  var n=$('net');n.textContent=eur(net);n.style.color=net<0?'var(--red)':'var(--yellow)';
-  [['incExp'],['netExp']].forEach(function(a){
-    var el=$(a[0]);
+  var k=mkey(view);
+  var list=state.tx.filter(function(t){return inMonth(t,k)});
+  var sm=sums(list),exp=expected();
+  $('inc').textContent=eur(sm.inc);
+  $('spd').textContent=eur(sm.out);
+  var n=$('net');n.textContent=eur(sm.net);n.style.color=sm.net<0?'var(--red)':'var(--yellow)';
+  ['incExp','netExp'].forEach(function(id){
+    var el=$(id);
     if(exp>0){el.textContent='(+'+eur(exp)+' expected)';el.classList.remove('hidden')}
     else el.classList.add('hidden');
   });
-
-  // transactions
-  var tl=$('txList');
-  if(!m.tx.length)tl.innerHTML='<div class="empty">No transactions this month</div>';
-  else tl.innerHTML=m.tx.map(function(t){
-    var d=new Date(t.ts);
-    var sub=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+(t.note?' · '+esc(t.note):'');
-    return '<div class="item"><div class="main"><div class="t">'+(t.type==='in'?'Income':'Spending')+
-      '</div><div class="s">'+sub+'</div></div><div class="amt '+(t.type==='in'?'g':'r')+'">'+
-      (t.type==='in'?'+':'–')+eur(t.amount)+'</div><button class="mini del" data-deltx="'+t.id+'">✕</button></div>';
-  }).join('');
-
-  renderShifts();
-  renderDebts();
+  $('txList').innerHTML=list.length?sortTx(list).map(txRow).join(''):'<div class="empty">No transactions this month</div>';
+  renderShifts();renderDebts();renderTopay();renderCal();
 }
 
 function renderShifts(){
@@ -308,8 +568,8 @@ function renderShifts(){
     return '<div class="item '+(s.paid?'done':'')+'"><div class="main"><div class="t">'+fmtDate(s.date)+
       '</div><div class="s">'+s.hours+' h × '+eur(s.rate)+'\nPayout: '+fmtDate(s.payout)+'</div></div>'+
       '<div class="amt y">'+eur(amt)+'</div>'+
-      '<button class="mini ok" data-shpaid="'+s.id+'">'+(s.paid?'Undo':'Paid')+'</button>'+
-      '<button class="mini del" data-shdel="'+s.id+'">✕</button></div>';
+      '<button class="mini ok" data-shpaid="'+esc(s.id)+'">'+(s.paid?'Undo':'Paid')+'</button>'+
+      '<button class="mini del" data-shdel="'+esc(s.id)+'">✕</button></div>';
   }
   $('shUnpaid').innerHTML=un.length?un.map(row).join(''):'<div class="empty">No upcoming shifts</div>';
   $('shPaid').innerHTML=pd.length?pd.map(row).join(''):'<div class="empty">Nothing paid yet</div>';
@@ -328,53 +588,150 @@ function renderDebts(){
     return '<div class="item '+(d.paid?'done':'')+'"><div class="main"><div class="t">'+esc(d.name)+'</div>'+
       (d.notes?'<div class="s">'+esc(d.notes)+'</div>':'')+'</div>'+
       '<div class="amt '+(d.kind==='me'?'g':'r')+'">'+eur(d.amount)+'</div>'+
-      '<button class="mini ok" data-dpaid="'+d.id+'">'+(d.paid?'Undo':'Paid')+'</button>'+
-      '<button class="mini del" data-ddel="'+d.id+'">✕</button></div>';
+      '<button class="mini ok" data-dpaid="'+esc(d.id)+'">'+(d.paid?'Undo':'Paid')+'</button>'+
+      '<button class="mini del" data-ddel="'+esc(d.id)+'">✕</button></div>';
   }
   var op=list.filter(function(d){return !d.paid}),pd=list.filter(function(d){return d.paid});
   $('dOpen').innerHTML=op.length?op.map(row).join(''):'<div class="empty">Nothing open</div>';
   $('dPaid').innerHTML=pd.length?pd.map(row).join(''):'<div class="empty">Nothing paid yet</div>';
 }
 
+function renderTopay(){
+  var open=state.topay.filter(function(p){return !p.done}).sort(function(a,b){return (a.due||'9').localeCompare(b.due||'9')});
+  var done=state.topay.filter(function(p){return p.done});
+  $('tpTotal').textContent=eur(r2(open.reduce(function(s,p){return s+p.amount},0)));
+  function row(p){
+    var overdue=!p.done&&p.due&&p.due<today();
+    var sub=[];
+    if(p.cat)sub.push('<span style="color:'+col(p.cat.color)+';font-weight:600">'+esc(p.cat.name)+'</span>');
+    if(p.due)sub.push('<span'+(overdue?' class="r"':'')+'>Due '+fmtDate(p.due)+'</span>');
+    return '<div class="item '+(p.done?'done':'')+'"><button class="chk'+(p.done?' on':'')+'" data-tpdone="'+esc(p.id)+'" aria-label="Toggle">'+(p.done?'✓':'')+'</button>'+
+      '<div class="main"><div class="t" style="font-size:16px;font-weight:600">'+esc(p.name)+'</div>'+(sub.length?'<div class="s">'+sub.join(' · ')+'</div>':'')+'</div>'+
+      '<div class="amt">'+eur(p.amount)+'</div><button class="mini del" data-tpdel="'+esc(p.id)+'">✕</button></div>';
+  }
+  $('tpOpen').innerHTML=open.length?open.map(row).join(''):'<div class="empty">Nothing to pay</div>';
+  $('tpDone').innerHTML=done.length?done.map(row).join(''):'<div class="empty">Nothing checked off yet</div>';
+}
+
+/* ---------- calendar ---------- */
+function renderCal(){
+  if(curTab!=='cal'){return}
+  var h='';
+  var modes=[['day','Day'],['month','Month'],['year','Year'],['custom','Custom']];
+  h+='<div class="seg">'+modes.map(function(m){return '<button data-cmode="'+m[0]+'"'+(calMode===m[0]?' class="on"':'')+'>'+m[1]+'</button>'}).join('')+'</div>';
+  var from,to,label;
+  var byDay={};
+  state.tx.forEach(function(t){var o=byDay[t.d]||(byDay[t.d]={i:0,o:0});if(t.type==='in')o.i++;else o.o++});
+  if(calMode==='day'||calMode==='month'){
+    var y=calMonth.getFullYear(),m=calMonth.getMonth();
+    h+='<div class="card"><div class="calnav"><button data-cnav="-1">‹</button><div class="l">'+
+      calMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</div><button data-cnav="1">›</button></div>';
+    h+='<div class="cal">';
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(d){h+='<div class="dh">'+d+'</div>'});
+    var off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+    for(var i=0;i<off;i++)h+='<div class="blank"></div>';
+    for(var d=1;d<=days;d++){
+      var ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var o=byDay[ds];
+      h+='<button data-day="'+ds+'" class="'+(ds===today()?'today ':'')+(calMode==='day'&&ds===calDay?'sel':'')+'">'+d+
+        '<span class="dots">'+(o&&o.i?'<i style="background:var(--green)"></i>':'')+(o&&o.o?'<i style="background:var(--red)"></i>':'')+'</span></button>';
+    }
+    h+='</div></div>';
+  }
+  if(calMode==='day'){from=to=calDay;label=fmtDate(calDay)}
+  else if(calMode==='month'){var mk=mkey(calMonth);from=mk+'-01';to=mk+'-31';label=calMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'})}
+  else if(calMode==='year'){
+    from=calYear+'-01-01';to=calYear+'-12-31';label=String(calYear);
+    h+='<div class="card"><div class="calnav"><button data-cyear="-1">‹</button><div class="l">'+calYear+'</div><button data-cyear="1">›</button></div></div>';
+  }else{
+    var a=cFrom,b=cTo;if(a>b){var tmp=a;a=b;b=tmp}
+    from=a;to=b;label=fmtShort(a)+' – '+fmtDate(b);
+    h+='<div class="card"><div class="grid2"><div><label>From</label><input type="date" id="cFrom" value="'+cFrom+'"></div><div><label>To</label><input type="date" id="cTo" value="'+cTo+'"></div></div></div>';
+  }
+  var list=state.tx.filter(function(t){return t.d>=from&&t.d<=to});
+  var sm=sums(list);
+  h+='<div class="card"><div class="row"><span class="k" style="font-weight:600;color:var(--text)">'+esc(label)+'</span><span></span></div>'+
+    '<div class="row"><span class="k">Income</span><span class="v g">'+eur(sm.inc)+'</span></div>'+
+    '<div class="row"><span class="k">Spending</span><span class="v r">'+eur(sm.out)+'</span></div>'+
+    '<div class="row net"><span class="k">Net</span><span class="v" style="color:'+(sm.net<0?'var(--red)':'var(--yellow)')+'">'+eur(sm.net)+'</span></div></div>';
+
+  if(calMode==='year'){
+    h+='<h2>By month</h2><div class="card">';
+    for(var mi=0;mi<12;mi++){
+      var mk2=calYear+'-'+String(mi+1).padStart(2,'0');
+      var s2=sums(state.tx.filter(function(t){return t.d.slice(0,7)===mk2}));
+      h+='<button class="mrow" data-ymonth="'+mi+'"><span class="n">'+new Date(calYear,mi,1).toLocaleDateString('en-US',{month:'long'})+'</span>'+
+        '<span class="nums"><b style="color:'+(s2.net<0?'var(--red)':s2.net>0?'var(--yellow)':'var(--muted)')+'">'+eur(s2.net)+'</b>+'+eur(s2.inc)+' / –'+eur(s2.out)+'</span></button>';
+    }
+    h+='</div>';
+  }
+  // spending by category
+  var cats={},tot=0;
+  list.forEach(function(t){if(t.type!=='out')return;var k=t.catName||'Uncategorized';var c=cats[k]||(cats[k]={color:t.catColor||'#98989d',sum:0});c.sum+=t.amount;tot+=t.amount});
+  var keys=Object.keys(cats).sort(function(a,b){return cats[b].sum-cats[a].sum});
+  if(keys.length){
+    h+='<h2>Spending by category</h2><div class="card">'+keys.map(function(k){
+      var c=cats[k];return '<div class="brow"><div class="h"><span style="color:'+col(c.color)+';font-weight:700">'+esc(k)+'</span><span>'+eur(r2(c.sum))+'</span></div>'+
+        '<div class="bar" style="background:'+col(c.color)+';width:'+Math.max(3,Math.round(c.sum/tot*100))+'%"></div></div>';
+    }).join('')+'</div>';
+  }
+  if(calMode!=='year'){
+    h+='<h2>Transactions</h2><div class="card">'+(list.length?sortTx(list).slice(0,300).map(txRow).join(''):'<div class="empty">Nothing in this period</div>')+'</div>';
+  }
+  $('tab-cal').innerHTML=h;
+}
+
 /* ---------- actions ---------- */
 document.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   var d=b.dataset;
-  if(d.deltx){
-    var m=month();m.tx=m.tx.filter(function(t){return t.id!==d.deltx});save();render();
-  }
+  if(d.deltx){removeTx(d.deltx);save();render()}
   else if(d.shdel){
     var s=state.shifts.filter(function(x){return x.id===d.shdel})[0];
-    if(s&&s.txId)removeTxEverywhere(s.txId);
+    if(s&&s.txId)removeTx(s.txId);
     state.shifts=state.shifts.filter(function(x){return x.id!==d.shdel});save();render();
   }
   else if(d.shpaid){
     var s2=state.shifts.filter(function(x){return x.id===d.shpaid})[0];if(!s2)return;
     if(!s2.paid){
       s2.paid=true;
-      var tx={id:uid(),type:'in',amount:r2(s2.hours*s2.rate),note:'Shift '+fmtDate(s2.date),ts:Date.now()};
-      month().tx.unshift(tx);s2.txId=tx.id;s2.txMonth=mkey(view);
-      toast('Added to '+view.toLocaleDateString('en-US',{month:'long'})+' income');
-    }else{
-      s2.paid=false;if(s2.txId)removeTxEverywhere(s2.txId);s2.txId=null;
-    }
+      var tx={id:uid(),type:'in',amount:r2(s2.hours*s2.rate),d:today(),ts:Date.now(),catId:'shift',catName:'Shift',catColor:'#ffd60a',detail:fmtShort(s2.date),note:''};
+      state.tx.push(tx);s2.txId=tx.id;
+      toast('Added to income (today)');
+    }else{s2.paid=false;if(s2.txId)removeTx(s2.txId);s2.txId=null}
     save();render();
   }
-  else if(d.dpaid){
-    var x=state.debts.filter(function(q){return q.id===d.dpaid})[0];if(x){x.paid=!x.paid;save();render()}
+  else if(d.dpaid){var x=state.debts.filter(function(q){return q.id===d.dpaid})[0];if(x){x.paid=!x.paid;save();render()}}
+  else if(d.ddel){if(confirm('Delete this entry?')){state.debts=state.debts.filter(function(q){return q.id!==d.ddel});save();render()}}
+  else if(d.tpdone){
+    var p=state.topay.filter(function(q){return q.id===d.tpdone})[0];if(!p)return;
+    if(!p.done){
+      p.done=true;
+      var t2={id:uid(),type:'out',amount:p.amount,d:today(),ts:Date.now(),
+        catId:p.cat?p.cat.id:'',catName:p.cat?p.cat.name:'To-pay',catColor:p.cat?p.cat.color:'#98989d',detail:p.name,note:''};
+      state.tx.push(t2);p.txId=t2.id;toast('Added to spending (today)');
+    }else{p.done=false;if(p.txId)removeTx(p.txId);p.txId=null}
+    save();render();
   }
-  else if(d.ddel){
-    if(confirm('Delete this entry?')){state.debts=state.debts.filter(function(q){return q.id!==d.ddel});save();render()}
+  else if(d.tpdel){state.topay=state.topay.filter(function(q){return q.id!==d.tpdel});save();render()}
+  else if(d.cmode){calMode=d.cmode;renderCal()}
+  else if(d.cnav){
+    calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+(+d.cnav),1);
+    if(calMode==='day')calDay=mkey(calMonth)+'-01';
+    renderCal();
   }
+  else if(d.cyear){calYear+=+d.cyear;renderCal()}
+  else if(d.day){calDay=d.day;renderCal()}
+  else if(d.ymonth){calMonth=new Date(calYear,+d.ymonth,1);calMode='month';renderCal()}
 });
-function removeTxEverywhere(id){
-  Object.keys(state.months).forEach(function(k){
-    state.months[k].tx=state.months[k].tx.filter(function(t){return t.id!==id});
-  });
-}
+document.addEventListener('change',function(e){
+  if(e.target.id==='cFrom'&&validISO(e.target.value)){cFrom=e.target.value;renderCal()}
+  if(e.target.id==='cTo'&&validISO(e.target.value)){cTo=e.target.value;renderCal()}
+});
 
-$('prev').onclick=function(){view.setMonth(view.getMonth()-1);render()};
-$('next').onclick=function(){view.setMonth(view.getMonth()+1);render()};
+function setView(dv){view=dv;$('txDate').value=defaultDate();render()}
+$('prev').onclick=function(){setView(new Date(view.getFullYear(),view.getMonth()-1,1))};
+$('next').onclick=function(){setView(new Date(view.getFullYear(),view.getMonth()+1,1))};
 
 /* shifts form */
 $('shDate').value=today();$('shPay').value=today();
@@ -385,7 +742,7 @@ $('shAdd').onclick=function(){
   var h=num($('shHours').value),r=num($('shRate').value);
   if(!$('shDate').value){toast('Pick the shift date');return}
   if(h<=0||r<=0){toast('Enter hours and rate');return}
-  state.shifts.push({id:uid(),date:$('shDate').value,hours:h,rate:r,payout:$('shPay').value,paid:false});
+  state.shifts.push({id:uid(),date:$('shDate').value,hours:h,rate:r,payout:$('shPay').value,paid:false,txId:null});
   state.lastRate=$('shRate').value;
   $('shHours').value='';updPrev();save();render();toast('Shift added');
 };
@@ -402,37 +759,102 @@ $('dAdd').onclick=function(){
   save();render();toast('Added');
 };
 
-/* tabs */
-document.querySelectorAll('nav button').forEach(function(b){
-  b.onclick=function(){
-    document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});
-    ['home','shifts','debts'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab)});
-    window.scrollTo(0,0);
-  };
-});
+/* to-pay form */
+$('tpAdd').onclick=function(){
+  var name=$('tpName').value.trim(),a=r2(num($('tpAmt').value));
+  if(!name){toast('Enter what to pay');return}
+  if(a<=0){toast('Enter an amount');return}
+  state.topay.push({id:uid(),name:name,amount:a,due:$('tpDue').value||'',cat:tpSel?{id:tpSel.id,name:tpSel.name,color:tpSel.color,detail:tpSel.detail||''}:null,done:false,txId:null});
+  $('tpName').value='';$('tpAmt').value='';$('tpDue').value='';tpSel=null;renderTpSel();
+  save();render();toast('Added to list');
+};
 
-/* options sheet */
+/* tabs */
+var TITLES={cal:'Calendar',shifts:'Work shifts',debts:'Debts',topay:'To-pay list'};
+function setTab(t){
+  curTab=t;
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x.dataset.tab===t)});
+  ['cal','home','shifts','debts','topay'].forEach(function(n){$('tab-'+n).classList.toggle('hidden',n!==t)});
+  $('monthNav').classList.toggle('hidden',t!=='home');
+  $('pageTitle').classList.toggle('hidden',t==='home');
+  $('pageTitle').textContent=TITLES[t]||'';
+  if(t==='cal')renderCal();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
+
+/* ---------- menu & backup ---------- */
 $('menuBtn').onclick=function(){
-  var bg=document.createElement('div');bg.className='sheet-bg';
-  bg.innerHTML='<div class="sheet"><h3>'+esc($('mlabel').textContent)+'</h3>'+
+  var bg=openSheet('<div class="hd"><h3>Options</h3></div>'+
     '<button class="btn sec" id="sToday">Jump to current month</button>'+
-    '<button class="btn sec" id="sReset" style="color:var(--red)">Clear this month’s transactions</button>'+
-    '<button class="btn sec" id="sClose">Close</button></div>';
-  document.body.appendChild(bg);
-  function close(){bg.remove()}
-  bg.addEventListener('click',function(e){if(e.target===bg)close()});
-  bg.querySelector('#sClose').onclick=close;
-  bg.querySelector('#sToday').onclick=function(){view=new Date();view.setDate(1);render();close()};
+    '<button class="btn sec" id="sBackup">Backup &amp; restore</button>'+
+    '<button class="btn sec" id="sReset" style="color:var(--red)">Clear '+esc(view.toLocaleDateString('en-US',{month:'long'}))+'’s transactions</button>'+
+    '<button class="btn sec" id="sClose">Close</button>');
+  bg.querySelector('#sClose').onclick=function(){bg.remove()};
+  bg.querySelector('#sToday').onclick=function(){bg.remove();setView(new Date(new Date().getFullYear(),new Date().getMonth(),1))};
+  bg.querySelector('#sBackup').onclick=function(){bg.remove();openBackup()};
   bg.querySelector('#sReset').onclick=function(){
-    if(confirm('Clear all income & spending entries for this month? Shifts and debts stay untouched.')){
-      var m=month();
-      m.tx.forEach(function(t){state.shifts.forEach(function(s){if(s.txId===t.id){s.paid=false;s.txId=null}})});
-      m.tx=[];save();render();close();toast('Month cleared');
+    if(confirm('Clear all income & spending entries for '+view.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'? Shifts and to-pay items paid into this month go back to unpaid. Debts stay untouched.')){
+      var k=mkey(view);
+      state.tx.filter(function(t){return inMonth(t,k)}).forEach(function(t){removeTx(t.id)});
+      save();render();bg.remove();toast('Month cleared');
     }
   };
 };
 
-/* home-screen icon (generated, so the file stays self-contained) */
+function backupJSON(){return JSON.stringify(state,null,1)}
+function exportFile(){
+  var json=backupJSON(),name='finance-backup-'+today()+'.json';
+  try{
+    var f=new File([json],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:'Finance backup'}).catch(function(){});return;
+    }
+  }catch(e){}
+  var url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(url)},1500);
+  toast('Backup downloaded');
+}
+function copyBackup(){
+  var json=backupJSON();
+  function fallback(){var t=document.createElement('textarea');t.value=json;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Backup copied')}catch(e){toast('Copy failed')}t.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(json).then(function(){toast('Backup copied')},fallback);
+  else fallback();
+}
+function importText(text){
+  var obj;
+  try{obj=JSON.parse(text)}catch(e){toast('Not a valid backup');return false}
+  if(!obj||typeof obj!=='object'||!(obj.tx||obj.months||obj.shifts||obj.debts||obj.topay)){toast('Not a valid backup');return false}
+  var n=migrate(obj);
+  if(!confirm('Replace ALL current data with this backup ('+n.tx.length+' transactions, '+n.shifts.length+' shifts, '+n.debts.length+' debts, '+n.topay.length+' to-pay items)?'))return false;
+  try{localStorage.setItem(KEY+'_before_import',JSON.stringify(state))}catch(e){}
+  state=n;save();resetCalc();render();toast('Backup restored');return true;
+}
+function openBackup(){
+  var bg=openSheet('<div class="hd"><h3>Backup &amp; restore</h3></div>'+
+    '<button class="btn" id="bExp">Export backup file</button>'+
+    '<button class="btn sec" id="bCopy">Copy backup as text</button>'+
+    '<button class="btn sec" id="bImp">Import from file</button>'+
+    '<label>Or paste backup text</label><textarea id="bText" placeholder="Paste backup here"></textarea>'+
+    '<button class="btn sec" id="bPaste">Import pasted text</button>'+
+    '<button class="btn sec" id="bClose">Close</button>');
+  bg.querySelector('#bClose').onclick=function(){bg.remove()};
+  bg.querySelector('#bExp').onclick=exportFile;
+  bg.querySelector('#bCopy').onclick=copyBackup;
+  bg.querySelector('#bImp').onclick=function(){$('fileIn').value='';$('fileIn').click()};
+  bg.querySelector('#bPaste').onclick=function(){if(importText(bg.querySelector('#bText').value))bg.remove()};
+  $('fileIn')._bg=bg;
+}
+$('fileIn').addEventListener('change',function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var bg=this._bg;
+  var rd=new FileReader();
+  rd.onload=function(){if(importText(String(rd.result))&&bg)bg.remove()};
+  rd.readAsText(f);
+});
+
+/* home-screen icon */
 try{
   var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,180,180);
@@ -441,12 +863,13 @@ try{
   $('touchIcon').href=c.toDataURL('image/png');
 }catch(e){}
 
-/* offline: register service worker when hosted next to sw.js */
+/* offline */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }
 
-renderDisplay();render();
+$('txDate').value=defaultDate();
+renderDisplay();renderSel();renderTpSel();render();
 })();
 </script>
 </body>
