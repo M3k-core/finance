@@ -1449,7 +1449,7 @@ function setTab(t,instant){
 }
 window.addEventListener('resize',function(){layoutPages(false)});
 (function(){
-  var sx=0,sy=0,st=0,ok=false,mode=0,base=0,ldx=0,n=1,W=1;
+  var sx=0,sy=0,st=0,ok=false,mode=0,base=0,ldx=0,n=1,W=1,froze=false;
   function res(p){var min=-(n-1)*W;if(p>0)return p*0.35;if(p<min)return min+(p-min)*0.35;return p}
   function settle(dx,dt){
     var raw=Math.max(-(n-1)*W,Math.min(0,base+dx)),f=-raw/W,t;
@@ -1460,7 +1460,13 @@ window.addEventListener('resize',function(){layoutPages(false)});
   document.addEventListener('touchstart',function(e){
     ok=e.touches.length===1&&!e.target.closest('nav,.sheet-bg,.fs,input,textarea,select');
     mode=0;ldx=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();
-    if(ok){n=visIds().length;W=pgW();base=curX();setX(base,false)} /* catch the page mid-animation: no waiting */
+    froze=false;
+    if(ok){
+      n=visIds().length;W=pgW();base=curX();
+      /* only grab the page if it is still sliding; a plain tap must not touch the DOM at all */
+      var rest=-Math.max(0,visIds().indexOf(curTab))*W;
+      if(Math.abs(base-rest)>1){froze=true;setX(base,false)}
+    }
   },{passive:true});
   document.addEventListener('touchmove',function(e){
     if(!ok||mode===2)return;
@@ -1473,11 +1479,11 @@ window.addEventListener('resize',function(){layoutPages(false)});
     ldx=dx;setX(res(base+dx),false);
   },{passive:false});
   document.addEventListener('touchend',function(){
-    if(ok){if(mode===1)settle(ldx,Date.now()-st);else settle(0,1)}
+    if(ok){if(mode===1)settle(ldx,Date.now()-st);else if(froze)settle(0,1)}
     ok=false;mode=0;
   },{passive:true});
   document.addEventListener('touchcancel',function(){
-    if(ok)settle(0,1);
+    if(ok&&(mode===1||froze))settle(ldx,Date.now()-st);
     ok=false;mode=0;
   },{passive:true});
 })();
