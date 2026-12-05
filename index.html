@@ -497,6 +497,8 @@ work_sub:["of work at {w}/h","práce pri {w}/h","práce při {w}/h","de trabajo 
 no_wage:["Set your hourly wage in the Shifts tab to see how much work this costs.","Nastav hodinovú mzdu v karte Smeny a uvidíš, koľko práce to stojí.","Nastav hodinovou mzdu v záložce Směny a uvidíš, kolik práce to stojí.","Define tu sueldo por hora en Turnos para ver cuánto trabajo cuesta.","Lege deinen Stundenlohn unter Schichten fest, um zu sehen, wie viel Arbeit das kostet."],
 go_shifts:["Go to Shifts","Prejsť na Smeny","Přejít na Směny","Ir a Turnos","Zu Schichten"],
 delete:["Delete","Odstrániť","Smazat","Eliminar","Löschen"],
+duplicate:["Duplicate","Duplikovať","Duplikovat","Duplicar","Duplizieren"],
+duplicated:["Duplicated","Zduplikované","Duplikováno","Duplicado","Dupliziert"],
 close:["Close","Zavrieť","Zavřít","Cerrar","Schließen"],
 settings:["Settings","Nastavenia","Nastavení","Ajustes","Einstellungen"],
 bottom_bar:["Bottom bar","Dolná lišta","Spodní lišta","Barra inferior","Untere Leiste"],
@@ -978,12 +980,17 @@ function openTx(id){
       h+='<div class="work"><div class="ws">'+tr('no_wage')+'</div><button class="btn sec" data-a="goshifts" style="margin-top:12px">'+tr('go_shifts')+'</button></div>';
     }
   }
+  h+='<button class="btn sec" data-a="dup">'+tr('duplicate')+'</button>';
   h+='<button class="btn sec" data-a="del" style="color:var(--red)">'+tr('delete')+'</button>';
   var bg=openSheet(h);
   bg.addEventListener('click',function(e){
     var b=e.target.closest('[data-a]');if(!b)return;
     if(b.dataset.a==='close')bg.remove();
     else if(b.dataset.a==='del'){removeTx(id);save();render();bg.remove()}
+    else if(b.dataset.a==='dup'){
+      var c=Object.assign({},t,{id:uid(),ts:Date.now()});
+      state.tx.push(c);save();render();haptic();bg.remove();toast(tr('duplicated')+' · '+(t.type==='in'?'+ ':'– ')+eur(t.amount));
+    }
     else if(b.dataset.a==='goshifts'){bg.remove();setTab('shifts')}
   });
 }
